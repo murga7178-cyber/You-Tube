@@ -132,10 +132,11 @@ public class MainActivity extends Activity {
             + "try{var mm=window.matchMedia;window.matchMedia=function(q){if(/prefers-color-scheme/.test(q)){return {matches:/light/.test(q),media:q,onchange:null,addListener:function(){},removeListener:function(){},addEventListener:function(){},removeEventListener:function(){},dispatchEvent:function(){return false}};}return mm.call(window,q);};}catch(x){}"
             + "try{var de=document.documentElement;var fix=function(){if(de.hasAttribute('dark'))de.removeAttribute('dark');};fix();new MutationObserver(fix).observe(de,{attributes:true,attributeFilter:['dark']});}catch(x){}"
             + "var vpFind=function(a){var el=a,i=0;while(el&&i<7){var c=el.querySelectorAll('img,[class*=thumbnail],[class*=Thumbnail]'),best=null,bw=0;for(var k=0;k<c.length;k++){var r=c[k].getBoundingClientRect(),ar=r.width/(r.height||1);if(r.width>120&&ar>1.55&&ar<2.05&&r.width>bw){best=c[k];bw=r.width;}}if(best)return best;el=el.parentElement;i++;}return null;};"
-            + "var vpRaf=0;var vpRep=function(){vpRaf=0;var el=window.__vpPinEl;if(!el)return;if(!el.isConnected){window.__vpPinEl=null;try{VideoBridge.pinLost();}catch(x){}return;}var r=el.getBoundingClientRect();try{VideoBridge.pin(r.left,r.top,r.width,r.height);}catch(x){}};"
-            + "var vpSch=function(){if(window.__vpPinEl&&!vpRaf)vpRaf=requestAnimationFrame(vpRep);};"
+            + "var vpRaf=0;var vpFindAgain=function(){if(!window.__vpPinHref)return null;var as=document.querySelectorAll('a[href]');for(var i=0;i<as.length;i++){try{var u=new URL(as[i].href),v=u.searchParams.get('v');if(!v&&u.hostname==='youtu.be')v=u.pathname.slice(1);if(v&&window.__vpPinId===v){var im=vpFind(as[i]);if(im)return im;}}catch(x){}}return null;};"
+            + "var vpRep=function(){vpRaf=0;var el=window.__vpPinEl;if(!el||!el.isConnected){el=vpFindAgain();window.__vpPinEl=el;if(!el){try{VideoBridge.pinLost();}catch(x){}return;}}var r=el.getBoundingClientRect();try{VideoBridge.pin(r.left,r.top,r.width,r.height);}catch(x){}};"
+            + "var vpSch=function(){if(window.__vpPinHref&&!vpRaf)vpRaf=requestAnimationFrame(vpRep);};"
             + "window.addEventListener('scroll',vpSch,true);window.addEventListener('resize',vpSch);"
-            + "window.__vpPinStop=function(){window.__vpPinEl=null;};"
+            + "window.__vpPinStop=function(){window.__vpPinEl=null;window.__vpPinHref=null;window.__vpPinId=null;};"
             + "window.addEventListener('click',function(e){"
             + "var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;"
             + "if(!a)return;"
@@ -147,8 +148,8 @@ public class MainActivity extends Activity {
             + "e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();"
             + "try{var v=document.querySelector('video');if(v)v.pause();}catch(x){}"
             + "var te=null;try{te=vpFind(a);}catch(x){}"
-            + "if(te){var rr=te.getBoundingClientRect();window.__vpPinEl=te;VideoBridge.playInline(a.href,rr.left,rr.top,rr.width,rr.height);}"
-            + "else{VideoBridge.play(a.href);}"
+            + "if(te){var rr=te.getBoundingClientRect(),uu=new URL(a.href),vid=uu.searchParams.get('v');if(!vid&&uu.hostname==='youtu.be')vid=uu.pathname.slice(1);window.__vpPinHref=a.href;window.__vpPinId=vid;window.__vpPinEl=te;VideoBridge.playInline(a.href,rr.left,rr.top,rr.width,rr.height);}"
+            + "else{window.__vpPinHref=null;window.__vpPinId=null;VideoBridge.play(a.href);}"
             + "},true);"
             + "})();";
 
@@ -194,7 +195,7 @@ public class MainActivity extends Activity {
     private static final boolean SHORTS_DEBUG_TOAST = false;
     // true = फुलस्क्रीन से लौटते ही YouTube पेज ताज़ा लोड होता है (प्लेयर के पीछे, दिखता नहीं)
     // ताकि वह ठीक वैसा खुले जैसा शुरू में खुलता है, बाईं तरफ़ खिसका हुआ न रहे
-    private static final boolean RELOAD_YT_AFTER_FULLSCREEN = true;
+    private static final boolean RELOAD_YT_AFTER_FULLSCREEN = false;
 
     // Unity Ads (सिर्फ़ वीडियो प्लेयर के नीचे बैनर)
     private static final String UNITY_GAME_ID = "800411568";
@@ -310,7 +311,7 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         buildLoadingView();
-        buildDirectSearch();
+        // पुराना लाल Direct Search (Wikipedia API) बटन हटाया; YouTube की अपनी खोज बनी रहेगी।
         loadView.setVisibility(View.GONE);   // ऐप खुलते समय लोडिंग नहीं
         buildShortsBanner();
         buildPlayerLayer();
@@ -1974,6 +1975,11 @@ public class MainActivity extends Activity {
         ps.setMediaPlaybackRequiresUserGesture(false);
         ps.setJavaScriptCanOpenWindowsAutomatically(true);
         ps.setSupportMultipleWindows(false);
+        if (Build.VERSION.SDK_INT >= 21) {
+            ps.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
+        }
+        ps.setLoadsImagesAutomatically(true);
+        ps.setBlockNetworkImage(false);
         // YouTube IFrame/HTML5 player के लिए WebView को सामान्य hardware rendering पर रखें।
         try {
             pWeb.setLayerType(View.LAYER_TYPE_HARDWARE, null);
@@ -2066,6 +2072,8 @@ public class MainActivity extends Activity {
     private void openPlayer(String url) {
         VideoLink link = VideoLink.parse(url);
         if (link == null) return;
+        if (card != null) card.setVisibility(View.VISIBLE);
+        if (miniBox != null) miniBox.setVisibility(View.VISIBLE);
         String page;
         try {
             page = playerHtml()
@@ -2612,6 +2620,13 @@ public class MainActivity extends Activity {
         // होम/सर्च वाले YouTube पेज पर वीडियो अपने-आप न चलें (Shorts वाला वेबव्यू छोड़कर)
         s.setMediaPlaybackRequiresUserGesture(web == homeWeb);
         s.setSupportMultipleWindows(false);
+        if (Build.VERSION.SDK_INT >= 21) {
+            s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
+        }
+        s.setLoadsImagesAutomatically(true);
+        s.setBlockNetworkImage(false);
+        try { web.setLayerType(View.LAYER_TYPE_HARDWARE, null); }
+        catch (Throwable t) { Log.w("YouTubeWebView", "Hardware layer unavailable", t); }
         s.setForceDark(WebSettings.FORCE_DARK_OFF);
         s.setSupportZoom(false);
         s.setBuiltInZoomControls(false);
@@ -2751,6 +2766,18 @@ public class MainActivity extends Activity {
                 } catch (Throwable t) {
                     return null;
                 }
+            }
+
+            @Override
+            public void onReceivedHttpError(WebView view, WebResourceRequest request,
+                                            android.webkit.WebResourceResponse response) {
+                try {
+                    if (request != null && response != null && response.getStatusCode() >= 400) {
+                        String u = request.getUrl() == null ? "?" : request.getUrl().toString();
+                        Log.w("YouTubeHttp", response.getStatusCode() + " " + u);
+                        if (request.isForMainFrame()) dbg("YouTube पेज HTTP एरर: " + response.getStatusCode());
+                    }
+                } catch (Throwable ignored) {}
             }
 
             @Override
@@ -3473,6 +3500,8 @@ public class MainActivity extends Activity {
             setMiniPpBottom(dp(INLINE_BAR_H + 6));          // ❚❚ को सीक बार के ऊपर रखो
             if (pWeb != null) pWeb.evaluateJavascript("window.setInline&&setInline(true)", null);
         }
+        card.setVisibility(View.VISIBLE);
+        miniBox.setVisibility(View.VISIBLE);
         card.setTranslationX(inX);
         card.setTranslationY(inY);
         miniBox.setTranslationX(inX);
@@ -4041,12 +4070,9 @@ public class MainActivity extends Activity {
                 public void run() {
                     if (!inlineOn || mode != MODE_MINI) return;
                     inlineSet(l, tp, w, h);
-                    // वीडियो ऊपर टिका रहे (sticky): थंबनेल स्क्रॉल होकर निकले तो भी स्क्रीन के ऊपर रुकता है,
-                    // बाकी वीडियो उसकी सीक बार के नीचे से सरकते जाते हैं
-                    float minY = inTop;
-                    float maxY = Math.max(minY, inTop + inViewH - inH);
-                    if (inY < minY) inY = minY;
-                    else if (inY > maxY) inY = maxY;
+                    // वीडियो थंबनेल के साथ सामान्य पेज स्क्रॉल में चले; स्क्रीन के ऊपर चिपककर न रहे।
+                    if (card != null) card.setVisibility(View.VISIBLE);
+                    if (miniBox != null) miniBox.setVisibility(View.VISIBLE);
                     placeInline();
                 }
             });
@@ -4059,8 +4085,10 @@ public class MainActivity extends Activity {
                 @Override
                 public void run() {
                     if (inlineOn && mode == MODE_MINI) {
-                        inY = inTop;
-                        placeInline();
+                        // YouTube ने स्क्रॉल के दौरान thumbnail DOM से हटाया: वीडियो को भी छिपाओ,
+                        // उसे स्क्रीन के ऊपर स्थिर न रखो। वापस thumbnail मिलने पर pin() फिर दिखाएगा।
+                        if (card != null) card.setVisibility(View.INVISIBLE);
+                        if (miniBox != null) miniBox.setVisibility(View.INVISIBLE);
                     }
                 }
             });
@@ -4585,6 +4613,17 @@ public class MainActivity extends Activity {
         view.evaluateJavascript(HIDE_NAV, null);
         view.evaluateJavascript(SPEECH_JS, null);
         view.evaluateJavascript(VIEW_FIX, null);
+        String current = view.getUrl();
+        if (isShortsPage(current)) {
+            // Shorts autoplay अक्सर muted होता है; कुछ सेकंड तक video element को unmute करने की कोशिश।
+            view.evaluateJavascript("(function(){if(window.__vpShortAudioFix)return;window.__vpShortAudioFix=true;"
+                    + "var tries=0;function unmute(){var vs=document.querySelectorAll('video');"
+                    + "for(var i=0;i<vs.length;i++){try{vs[i].muted=false;vs[i].defaultMuted=false;vs[i].volume=1;}catch(e){}}"
+                    + "if(++tries<12)setTimeout(unmute,500);}unmute();"
+                    + "document.addEventListener('click',function(){tries=0;unmute();},true);"
+                    + "try{new MutationObserver(function(){unmute();}).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}"
+                    + "})();", null);
+        }
     }
 
     /**
