@@ -614,14 +614,7 @@ public class MainActivity extends Activity {
     private void runWebViewTest(final String direct) {
         final String[] res = {null};
         final WebView tw = new WebView(this);
-        // बाकी सभी WebView की तरह सामान्य और third-party cookies चालू रखें।
-        try {
-            CookieManager cookieManager = CookieManager.getInstance();
-            cookieManager.setAcceptCookie(true);
-            cookieManager.setAcceptThirdPartyCookies(tw, true);
-        } catch (Throwable ignored) {
-        }
-        tw.getSettings().setJavaScriptEnabled(true);
+        configureCommonWebNetwork(tw);
         final Runnable finish = new Runnable() {
             @Override
             public void run() {
@@ -1975,6 +1968,7 @@ public class MainActivity extends Activity {
         root.addView(playerLayer, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
+        configureCommonWebNetwork(pWeb);
         WebSettings ps = pWeb.getSettings();
         ps.setJavaScriptEnabled(true);
         ps.setDomStorageEnabled(true);
@@ -1992,12 +1986,6 @@ public class MainActivity extends Activity {
             pWeb.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         } catch (Throwable t) {
             Log.w("PlayerWebView", "Hardware layer सेट नहीं हो सका", t);
-        }
-        try {
-            CookieManager pcm = CookieManager.getInstance();
-            pcm.setAcceptCookie(true);
-            pcm.setAcceptThirdPartyCookies(pWeb, true);   // YouTube का एम्बेड प्लेयर तीसरे-पक्ष की कुकी माँगता है
-        } catch (Throwable ignored) {
         }
         pWeb.addJavascriptInterface(new NativeBridge(), "Native");
         pWeb.setWebViewClient(new WebViewClient() {
@@ -2618,9 +2606,37 @@ public class MainActivity extends Activity {
         ev.recycle();
     }
 
+    /** सभी WebView में एक जैसी सामान्य नेटवर्क, स्टोरेज और कुकी सेटिंग रखें।
+     * यह केवल WebView की अनुमति/सेटिंग है; फोन के नेटवर्क या SSL सुरक्षा को बायपास नहीं करता। */
+    private void configureCommonWebNetwork(WebView web) {
+        if (web == null) return;
+        try {
+            WebSettings settings = web.getSettings();
+            settings.setJavaScriptEnabled(true);
+            settings.setDomStorageEnabled(true);
+            settings.setDatabaseEnabled(true);
+            settings.setBlockNetworkLoads(false);
+            settings.setBlockNetworkImage(false);
+            settings.setLoadsImagesAutomatically(true);
+            settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+            settings.setAllowFileAccess(true);
+            settings.setAllowContentAccess(true);
+            if (Build.VERSION.SDK_INT >= 21) {
+                settings.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
+            }
+            CookieManager cookies = CookieManager.getInstance();
+            cookies.setAcceptCookie(true);
+            if (Build.VERSION.SDK_INT >= 21) cookies.setAcceptThirdPartyCookies(web, true);
+            cookies.flush();
+        } catch (Throwable t) {
+            Log.w("WebViewNetwork", "सामान्य WebView नेटवर्क सेटिंग लागू नहीं हो सकी", t);
+        }
+    }
+
     /** YouTube वेबव्यू की सारी सेटिंग (होम और Shorts दोनों वेबव्यू के लिए एक जैसी) */
     @SuppressWarnings("deprecation")
     private void configureYt(final WebView web) {
+        configureCommonWebNetwork(web);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -2640,10 +2656,6 @@ public class MainActivity extends Activity {
         s.setDisplayZoomControls(false);
         s.setUseWideViewPort(true);
         s.setLoadWithOverviewMode(false);
-
-        CookieManager cm = CookieManager.getInstance();
-        cm.setAcceptCookie(true);
-        cm.setAcceptThirdPartyCookies(web, true);
 
         web.addJavascriptInterface(new Bridge(), "VideoBridge");
         web.addJavascriptInterface(new SpeechBridge(), "Speech");
