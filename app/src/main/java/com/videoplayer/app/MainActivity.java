@@ -133,7 +133,9 @@ public class MainActivity extends Activity {
             + "try{var de=document.documentElement;var fix=function(){if(de.hasAttribute('dark'))de.removeAttribute('dark');};fix();new MutationObserver(fix).observe(de,{attributes:true,attributeFilter:['dark']});}catch(x){}"
             + "var vpFind=function(a){var el=a,i=0;while(el&&i<7){var c=el.querySelectorAll('img,[class*=thumbnail],[class*=Thumbnail]'),best=null,bw=0;for(var k=0;k<c.length;k++){var r=c[k].getBoundingClientRect(),ar=r.width/(r.height||1);if(r.width>120&&ar>1.55&&ar<2.05&&r.width>bw){best=c[k];bw=r.width;}}if(best)return best;el=el.parentElement;i++;}return null;};"
             + "var vpRaf=0;var vpFindAgain=function(){if(!window.__vpPinHref)return null;var as=document.querySelectorAll('a[href]');for(var i=0;i<as.length;i++){try{var u=new URL(as[i].href),v=u.searchParams.get('v');if(!v&&u.hostname==='youtu.be')v=u.pathname.slice(1);if(v&&window.__vpPinId===v){var im=vpFind(as[i]);if(im)return im;}}catch(x){}}return null;};"
-            + "var vpRep=function(){vpRaf=0;var el=window.__vpPinEl;if(!el||!el.isConnected){el=vpFindAgain();window.__vpPinEl=el;if(!el){try{VideoBridge.pinLost();}catch(x){}return;}}var r=el.getBoundingClientRect();try{VideoBridge.pin(r.left,r.top,r.width,r.height);}catch(x){}};"
+            + "var vpRep=function(){vpRaf=0;var el=window.__vpPinEl;if(!el||!el.isConnected){el=vpFindAgain();window.__vpPinEl=el;if(!el){try{VideoBridge.pinLost();}catch(x){}return;}}var r=el.getBoundingClientRect();"
+            + "if(r.bottom<=0){window.__vpPinEl=null;try{VideoBridge.pinLost();}catch(x){}return;}"
+            + "try{VideoBridge.pin(r.left,r.top,r.width,r.height);}catch(x){}};"
             + "var vpSch=function(){if(window.__vpPinHref&&!vpRaf)vpRaf=requestAnimationFrame(vpRep);};"
             + "window.addEventListener('scroll',vpSch,true);window.addEventListener('resize',vpSch);"
             + "window.__vpPinStop=function(){window.__vpPinEl=null;window.__vpPinHref=null;window.__vpPinId=null;};"
@@ -2172,6 +2174,11 @@ public class MainActivity extends Activity {
         closeComments();
         hideFsNotice();
         fsOn = on;
+        // Fullscreen में inline touch-overlay छिपा रहे; Back पर उसी thumbnail जगह वापस आए।
+        if (miniBox != null) {
+            miniBox.setVisibility(on ? View.GONE
+                    : ((mode == MODE_MINI && !musicOn) ? View.VISIBLE : View.GONE));
+        }
         if (on) {
             root.removeCallbacks(unlockRun);
             lockYt();
@@ -3574,8 +3581,8 @@ public class MainActivity extends Activity {
         if (itZone == 2 || itZone == 3) {
             if (a == MotionEvent.ACTION_UP) {
                 if (itZone == 3) {
-                    inlineStop();
-                    setMode(MODE_FULL);
+                    // Inline वीडियो को उसी YouTube लिस्ट के ऊपर से सीधे fullscreen करो;
+                    // inline state और मूल स्क्रॉल पोजीशन सुरक्षित रहने दो।
                     setFullscreen(true);
                 } else if (pWeb != null) {
                     pWeb.evaluateJavascript("openQ()", null);
@@ -4085,10 +4092,11 @@ public class MainActivity extends Activity {
                 @Override
                 public void run() {
                     if (inlineOn && mode == MODE_MINI) {
-                        // YouTube ने स्क्रॉल के दौरान thumbnail DOM से हटाया: वीडियो को भी छिपाओ,
-                        // उसे स्क्रीन के ऊपर स्थिर न रखो। वापस thumbnail मिलने पर pin() फिर दिखाएगा।
-                        if (card != null) card.setVisibility(View.INVISIBLE);
-                        if (miniBox != null) miniBox.setVisibility(View.INVISIBLE);
+                        // Thumbnail ऊपर स्क्रॉल होकर स्क्रीन से बाहर जाए तो वीडियो को नीचे-दाएँ
+                        // floating mini-player में dock करो; YouTube लिस्ट/स्क्रॉल स्थिति जस की तस रहे।
+                        inlineStop();
+                        miniPlaced = false;
+                        setMode(MODE_MINI);
                     }
                 }
             });
@@ -4620,8 +4628,14 @@ public class MainActivity extends Activity {
                     + "var tries=0;function unmute(){var vs=document.querySelectorAll('video');"
                     + "for(var i=0;i<vs.length;i++){try{vs[i].muted=false;vs[i].defaultMuted=false;vs[i].volume=1;}catch(e){}}"
                     + "if(++tries<12)setTimeout(unmute,500);}unmute();"
-                    + "document.addEventListener('click',function(){tries=0;unmute();},true);"
-                    + "try{new MutationObserver(function(){unmute();}).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}"
+                    + "function hideMuteHint(){try{var es=document.querySelectorAll('body *');"
+                    + "for(var j=0;j<es.length;j++){var e=es[j],t=(e.innerText||e.textContent||'').trim().toLowerCase();"
+                    + "var a=((e.getAttribute('aria-label')||'')+' '+(e.getAttribute('title')||'')).toLowerCase();"
+                    + "if((t==='tap to mute'||t==='tap to unmute'||a.indexOf('tap to mute')>=0||a.indexOf('tap to unmute')>=0)&&e!==document.body){"
+                    + "var r=e.getBoundingClientRect();if(r.width<260&&r.height<120)e.style.setProperty('display','none','important');}}}catch(x){}}"
+                    + "hideMuteHint();var hintTries=0,hintTimer=setInterval(function(){hideMuteHint();if(++hintTries>=20)clearInterval(hintTimer);},700);"
+                    + "document.addEventListener('click',function(){tries=0;unmute();hideMuteHint();},true);"
+                    + "try{new MutationObserver(function(){unmute();hideMuteHint();}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});}catch(e){}"
                     + "})();", null);
         }
     }
