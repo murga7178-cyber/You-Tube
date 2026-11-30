@@ -614,6 +614,13 @@ public class MainActivity extends Activity {
     private void runWebViewTest(final String direct) {
         final String[] res = {null};
         final WebView tw = new WebView(this);
+        // बाकी सभी WebView की तरह सामान्य और third-party cookies चालू रखें।
+        try {
+            CookieManager cookieManager = CookieManager.getInstance();
+            cookieManager.setAcceptCookie(true);
+            cookieManager.setAcceptThirdPartyCookies(tw, true);
+        } catch (Throwable ignored) {
+        }
         tw.getSettings().setJavaScriptEnabled(true);
         final Runnable finish = new Runnable() {
             @Override
