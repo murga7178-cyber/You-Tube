@@ -724,28 +724,8 @@ public class MainActivity extends Activity {
         dsPanel.addView(col, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         root.addView(dsPanel, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        // हमेशा दिखने वाला छोटा गोल बटन, नीचे-दाईं तरफ़, पर क्लिक से खुले
-        TextView fab = new TextView(this);
-        fab.setText("🔎");
-        fab.setTextSize(22);
-        fab.setGravity(Gravity.CENTER);
-        GradientDrawable fg = new GradientDrawable();
-        fg.setShape(GradientDrawable.OVAL);
-        fg.setColor(0xFFFF1A1A);
-        fab.setBackground(fg);
-        fab.setElevation(dp(8));
-        FrameLayout.LayoutParams fp = new FrameLayout.LayoutParams(dp(52), dp(52));
-        fp.gravity = Gravity.BOTTOM | Gravity.END;
-        fp.bottomMargin = dp(90);
-        fp.rightMargin = dp(16);
-        fab.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                dsPanel.setVisibility(View.VISIBLE);
-                box.requestFocus();
-            }
-        });
-        root.addView(fab, fp);
+        // नीचे-दाईं तरफ़ वाला लाल 🔎 floating search बटन हटाया गया है।
+        // Direct-search panel का कोड रखा है ताकि मौजूदा अन्य flow प्रभावित न हों।
     }
 
     /** सीधे HTTP से (WebView के बिना) खोज के नतीजे + थंबनेल लाता है */
@@ -1990,9 +1970,35 @@ public class MainActivity extends Activity {
         WebSettings ps = pWeb.getSettings();
         ps.setJavaScriptEnabled(true);
         ps.setDomStorageEnabled(true);
+        ps.setDatabaseEnabled(true);
         ps.setMediaPlaybackRequiresUserGesture(false);
+        ps.setJavaScriptCanOpenWindowsAutomatically(true);
+        ps.setSupportMultipleWindows(false);
+        // YouTube IFrame/HTML5 player के लिए WebView को सामान्य hardware rendering पर रखें।
+        try {
+            pWeb.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        } catch (Throwable t) {
+            Log.w("PlayerWebView", "Hardware layer सेट नहीं हो सका", t);
+        }
+        try {
+            CookieManager pcm = CookieManager.getInstance();
+            pcm.setAcceptCookie(true);
+            pcm.setAcceptThirdPartyCookies(pWeb, true);   // YouTube का एम्बेड प्लेयर तीसरे-पक्ष की कुकी माँगता है
+        } catch (Throwable ignored) {
+        }
         pWeb.addJavascriptInterface(new NativeBridge(), "Native");
         pWeb.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request,
+                                        android.webkit.WebResourceError error) {
+                try {
+                    if (request != null && request.isForMainFrame()) {
+                        dbg("प्लेयर पेज एरर: " + (error == null ? "?" : error.getDescription()));
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+
             @Override
             public void onPageFinished(WebView view, String url) {
                 // नया वीडियो लोड होने पर छोटा/बड़ा मोड फिर से लागू (छोटी विंडो में बार न दिखे)
@@ -2000,8 +2006,25 @@ public class MainActivity extends Activity {
                 view.evaluateJavascript("window.setMusic&&setMusic(" + musicOn + ")", null);
                 view.evaluateJavascript("window.setInline&&setInline(" + (inlineOn && mode == MODE_MINI) + ")", null);
             }
+
+            @Override
+            public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+                String reason = "WebView renderer बंद हुआ";
+                if (detail != null) reason += ", crash=" + detail.didCrash();
+                Log.e("PlayerWebView", reason);
+                dbg(reason + "। ऐप को दोबारा खोलकर वीडियो फिर चलाएँ।");
+                return true; // renderer crash को ऐप crash बनने से रोकें
+            }
         });
         pWeb.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onConsoleMessage(android.webkit.ConsoleMessage message) {
+                if (message != null) {
+                    Log.d("PlayerWebConsole", message.message() + " (" + message.sourceId()
+                            + ":" + message.lineNumber() + ")");
+                }
+                return true;
+            }
             @Override
             @SuppressWarnings("deprecation")
             public void onShowCustomView(View view, CustomViewCallback callback) {
@@ -2069,6 +2092,7 @@ public class MainActivity extends Activity {
         if (mbTitle != null) mbTitle.setText("लोड हो रहा है…");
         if (mbProg != null) mbProg.setScaleX(0f);
         harvestPool(null);   // इस पेज के बाकी वीडियो/गाने "अगला" के लिए जमा करो
+        lastFallbackId = "";
         pWeb.loadDataWithBaseURL("https://videoplayer.app/", page, "text/html", "utf-8", null);
         // छोटी विंडो खुली हो तो नया वीडियो उसी में चले; वरना बड़ा प्लेयर
         if (mode == MODE_NONE) {
@@ -4054,6 +4078,25 @@ public class MainActivity extends Activity {
     }
 
     /** प्लेयर पेज से: तैयार है / चल रहा है या रुका */
+    // गड़बड़ी की असली वजह स्क्रीन पर दिखाओ (हर 3 सेकंड में अधिकतम एक संदेश)
+    private long lastDbg = 0;
+    private String lastFallbackId = "";
+
+    private void dbg(final String msg) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                long now = System.currentTimeMillis();
+                if (now - lastDbg < 3000) return;
+                lastDbg = now;
+                try {
+                    Toast.makeText(MainActivity.this, msg, Toast.LENGTH_LONG).show();
+                } catch (Throwable ignored) {
+                }
+            }
+        });
+    }
+
     private class NativeBridge {
         /** ⚙ क्वालिटी मेन्यू खुला / बंद (थंबनेल वाले प्लेयर में टच सही जगह भेजने के लिए) */
         @JavascriptInterface
@@ -4080,6 +4123,27 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void ready() {
             runOnUiThread(hideSpinner);
+        }
+
+        /** प्लेयर पेज से संदेश (एरर कोड आदि) */
+        @JavascriptInterface
+        public void log(String msg) {
+            Log.e("PlayerDbg", String.valueOf(msg));
+            dbg(String.valueOf(msg));
+        }
+
+        /** एम्बेड प्लेयर न चले तो उसी विंडो में सीधा YouTube का वीडियो पेज खोलो */
+        @JavascriptInterface
+        public void fallback(final String id) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (id == null || id.length() == 0 || id.equals(lastFallbackId) || pWeb == null) return;
+                    lastFallbackId = id;
+                    runOnUiThread(hideSpinner);
+                    pWeb.loadUrl("https://m.youtube.com/watch?v=" + id);
+                }
+            });
         }
 
         @JavascriptInterface
@@ -4257,6 +4321,8 @@ public class MainActivity extends Activity {
         try {
             slot.view = new BannerView(this, BANNER_PLACEMENT, new UnityBannerSize(320, 50));
         } catch (Throwable t) {
+            Log.e("UnityBanner", "BannerView बन नहीं सका", t);
+            adStatus = "BannerView exception: " + t.getClass().getSimpleName();
             return null;
         }
         slot.view.setListener(new BannerView.IListener() {
@@ -4373,7 +4439,9 @@ public class MainActivity extends Activity {
                             }
                         }
                     });
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            adStatus = "Unity Ads init exception: " + t.getClass().getSimpleName() + ": " + t.getMessage();
+            Log.e("UnityAdsInit", adStatus, t);
         }
     }
 
