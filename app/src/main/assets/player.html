@@ -8,7 +8,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-tap-highl
 #wrap{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;background:#000}
 #stage{position:relative;flex:1;min-height:0;background:#000}
 #frame{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;z-index:1}
-#player,#player iframe{position:absolute;left:0;top:-120px;width:100%;height:calc(100% + 240px);border:0;pointer-events:none}
+#player,#player iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;pointer-events:none}
 #thumb{position:absolute;z-index:1;display:none;background:#000 center/cover no-repeat}
 body.music #thumb{display:block}
 #shield{position:absolute;left:0;top:0;width:100%;height:100%;z-index:2;touch-action:none}
@@ -30,31 +30,13 @@ body.pip #mbar{display:none !important}
 #mtrack{position:absolute;left:10px;right:92px;bottom:17px;height:4px;border-radius:2px;background:rgba(255,255,255,.35)}
 #mfill{height:100%;width:0;background:#f00;border-radius:2px}
 #mknob{position:absolute;top:-4px;left:0;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#f00}
-body.pip #bar,body.pip #big,body.pip #nxt,body.pip #qmenu,body.pip #bri,body.pip #vol,body.pip #msg{display:none !important}
+body.pip #bar,body.pip #big,body.pip #nxt,body.pip #qmenu,body.pip #msg{display:none !important}
 #r1,#r2{display:flex;align-items:center;gap:8px;padding:0 10px}
 #r1{height:52px}
 #r2{height:44px;justify-content:center;gap:16px}
 #pp,#fs,#qbtn{background:none;border:0;color:#fff;font-size:22px;width:38px;height:38px;padding:0;flex:none}
-#seek,#br{flex:1;min-width:0;height:30px;margin:0}
+#seek{flex:1;min-width:0;height:30px;margin:0}
 #seek{accent-color:#f00}
-#bri{position:absolute;z-index:7;right:18px;top:50%;transform:translateY(-50%);width:46px;padding:10px 0;border-radius:23px;background:rgba(0,0,0,.65);color:#fff;display:none;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
-#bri.hint{opacity:.6}
-#bsun{font-size:20px;line-height:1}
-#btrack{position:relative;width:6px;height:120px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}
-#bfill{position:absolute;left:0;right:0;bottom:0;height:50%;background:#fff;border-radius:3px}
-#bpct{font-size:12px}
-body:not(.fs) #btrack,body:not(.fs) #vtrack{height:60px}
-body:not(.fs) #bri,body:not(.fs) #vol{padding:6px 0;gap:4px;width:40px;right:8px}
-body:not(.fs) #vol{right:auto;left:8px}
-#vol{position:absolute;z-index:7;left:18px;top:50%;transform:translateY(-50%);width:46px;padding:10px 0;border-radius:23px;background:rgba(0,0,0,.65);color:#fff;display:none;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
-#vol.hint{opacity:.6}
-#vsp{font-size:20px;line-height:1}
-#vtrack{position:relative;width:6px;height:120px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}
-#vfill{position:absolute;left:0;right:0;bottom:0;height:100%;background:#fff;border-radius:3px}
-#vpct{font-size:12px}
-#brw{position:absolute;right:12px;top:50%;width:40px;height:180px;margin-top:-90px;z-index:6;display:none}
-#brw{display:none !important}
-#br{position:absolute;width:160px;height:30px;left:-60px;top:75px;margin:0;transform:rotate(-90deg);accent-color:#fff}
 #qmenu{position:absolute;z-index:8;right:10px;bottom:10px;min-width:150px;max-height:85%;overflow:auto;background:rgba(20,20,20,.96);border-radius:12px;padding:6px 0;display:none;color:#fff;font-size:14px}
 body.fs #qmenu{bottom:72px}
 body.mini:not(.inline) #qmenu{display:none !important}
@@ -77,10 +59,7 @@ body.inline #qmenu{bottom:44px;right:6px;max-height:70%}
     <button id="nxt"><svg viewBox="0 0 24 24" width="1em" height="1em"><path fill="#fff" d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
     <div id="msg"></div>
     <div id="qmenu"></div>
-    <div id="bri"><div id="bsun">&#9728;</div><div id="btrack"><div id="bfill"></div></div><div id="bpct">50%</div></div>
-    <div id="vol"><div id="vsp">&#128266;</div><div id="vtrack"><div id="vfill"></div></div><div id="vpct">100%</div></div>
-    <div id="brw"><input id="br" type="range" min="5" max="100" value="50"></div>
-    <div id="mbar"><div id="mtrack"><div id="mfill"></div><div id="mknob"></div></div><div id="mic"><svg viewBox="0 0 24 24"><path fill="#fff" d="M19.14 12.94a7.1 7.1 0 0 0 .06-.94c0-.32-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.59-.22l-2.39.96a7 7 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.5.5 0 0 0-.59.22L2.74 8.87a.5.5 0 0 0 .12.64l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.12.22.37.3.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.26.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg><svg viewBox="0 0 24 24"><path fill="#fff" d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></div></div>
+<div id="mbar"><div id="mtrack"><div id="mfill"></div><div id="mknob"></div></div><div id="mic"><svg viewBox="0 0 24 24"><path fill="#fff" d="M19.14 12.94a7.1 7.1 0 0 0 .06-.94c0-.32-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.59-.22l-2.39.96a7 7 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.5.5 0 0 0-.59.22L2.74 8.87a.5.5 0 0 0 .12.64l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.12.22.37.3.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.26.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg><svg viewBox="0 0 24 24"><path fill="#fff" d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></div></div>
   </div>
   <div id="bar">
     <div id="r1">
@@ -105,6 +84,14 @@ function fmt(s) {
 var tag = document.createElement("script");
 tag.src = "https://www.youtube.com/iframe_api";
 document.head.appendChild(tag);
+
+/* 12 सेकंड में प्लेयर तैयार न हो (स्क्रिप्ट/नेट अटका) तो भी सीधा YouTube पेज चलाओ */
+setTimeout(function () {
+  if (!window.__rdy && VID && window.Native) {
+    try { if (Native.log) Native.log("प्लेयर 12 सेकंड में तैयार नहीं हुआ"); } catch (x) {}
+    if (Native.fallback) Native.fallback(VID);
+  }
+}, 12000);
 
 function onYouTubeIframeAPIReady() {
   var v = {
@@ -145,8 +132,10 @@ window.addEventListener("load", fitShield);
 fitShield();
 
 function onReady() {
+  window.__rdy = true;
   fitShield();
   if (window.Native) Native.ready();
+  try { p.setVolume(100); p.unMute(); p.playVideo(); } catch (e) {}
   setInterval(tick, 250);
 }
 
@@ -160,8 +149,6 @@ function showOvl(sticky) {
   if (mini) return;
   $("big").classList.add("on");
   document.body.classList.add("ovl");
-  hintBri();
-  hintVol();
   clearTimeout(ovlTimer);
   if (!sticky && isPlaying()) ovlTimer = setTimeout(hideOvl, 3000);
 }
@@ -169,8 +156,6 @@ function hideOvl() {
   clearTimeout(ovlTimer);
   $("big").classList.remove("on");
   document.body.classList.remove("ovl");
-  if (!bg || !bg.on) $("bri").style.display = "none";
-  if (!vg || !vg.on) $("vol").style.display = "none";
 }
 
 /* ---------- म्यूज़िक मोड: वीडियो की जगह थंबनेल दिखे, सिर्फ़ गाना (आवाज़) बजे ---------- */
@@ -238,12 +223,19 @@ function setMini(b) {
   $("msg").style.padding = b ? "4px" : "14px";
 }
 
-function onError() {
+function onError(e) {
+  var code = (e && e.data !== undefined) ? e.data : "?";
+  try { if (window.Native && Native.log) Native.log("वीडियो एरर कोड: " + code); } catch (x) {}
   if (window.Native) Native.ready();
   if (music && window.Native && Native.skipError) { Native.skipError(); return; }
+  /* 5, 101, 150, 152, 153 = YouTube इस माहौल में एम्बेड प्लेयर नहीं चलने दे रहा: सीधा YouTube पेज चलाओ */
+  if (VID && (code === 5 || code === 101 || code === 150 || code === 152 || code === 153) && window.Native && Native.fallback) {
+    Native.fallback(VID);
+    return;
+  }
   var m = $("msg");
   m.style.display = "block";
-  m.textContent = "यह वीडियो यहाँ नहीं चल सकता (मालिक ने बाहर चलाने की अनुमति नहीं दी है या वीडियो उपलब्ध नहीं है)।";
+  m.textContent = "वीडियो नहीं चल पाया (YouTube error " + code + ")। इंटरनेट, WebView या वीडियो की अनुमति की समस्या हो सकती है।";
 }
 
 /* बाहर की छोटी (PiP) विंडो: सिर्फ़ वीडियो, बाकी सब छिपा */
@@ -365,14 +357,6 @@ function tdist(t) {
   return Math.sqrt(dx * dx + dy * dy);
 }
 function tmid(t) { return { x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 }; }
-function inBriZone(t0) {
-  var r = $("shield").getBoundingClientRect();
-  return t0.clientX >= r.left + r.width * 0.6;     // दायाँ हिस्सा = ब्राइटनेस
-}
-function inVolZone(t0) {
-  var r = $("shield").getBoundingClientRect();
-  return t0.clientX <= r.left + r.width * 0.4;     // बायाँ हिस्सा = आवाज़
-}
 function inFs() { return document.body.classList.contains("fs"); }
 var sh = $("shield");
 sh.addEventListener("touchstart", function (e) {
@@ -381,7 +365,7 @@ sh.addEventListener("touchstart", function (e) {
     pan = null;
     pinch = { d: tdist(e.touches), z: zs, m: tmid(e.touches), tx: tx, ty: ty };
     e.preventDefault();
-  } else if (e.touches.length === 1 && zs > 1 && !inBriZone(e.touches[0]) && !inVolZone(e.touches[0])) {
+  } else if (e.touches.length === 1 && zs > 1) {
     pan = { x: e.touches[0].clientX, y: e.touches[0].clientY, tx: tx, ty: ty };
   }
 }, { passive: false });
@@ -417,24 +401,16 @@ var qSel = "auto";
    उसे स्क्रीन जितना बड़ा दिखाते हैं (scale)। */
 var QW = { hd2160: 3840, hd1440: 2560, hd1080: 1920, hd720: 1280, large: 854, medium: 640, small: 426, tiny: 256 };
 function applyQSize() {
-  var el = $("player"), fr = $("frame");
-  if (!el || !fr) return;
-  var st = el.style;
-  if (typeof qSel === "undefined" || qSel === "auto" || !QW[qSel]) {
-    st.width = ""; st.height = ""; st.top = ""; st.left = ""; st.transform = ""; st.transformOrigin = "";
-    return;
-  }
-  var fw = fr.clientWidth, fh = fr.clientHeight;
-  if (!fw || !fh) return;
-  var dpr = window.devicePixelRatio || 1;
-  var w = Math.max(200, QW[qSel] / dpr);      /* YouTube प्लेयर कम से कम 200px चाहता है */
-  var s = fw / w;
-  var vh = fh / s;
-  var H = Math.max(200, vh + 240 / s);        /* ऊपर-नीचे की 240px पट्टी पहले की तरह छिपी रहे */
-  st.width = w + "px"; st.height = H + "px";
-  st.left = "0px"; st.top = ((vh - H) / 2) + "px";
-  st.transformOrigin = "0 0"; st.transform = "scale(" + s + ")";
+  var el = $("player");
+  if (!el) return;
+  el.style.width = "";
+  el.style.height = "";
+  el.style.top = "";
+  el.style.left = "";
+  el.style.transform = "";
+  el.style.transformOrigin = "";
 }
+
 function qNote(o) { try { if (window.Native && Native.qmenu) Native.qmenu(o); } catch (e) {} }
 function hideQ() { $("qmenu").style.display = "none"; qNote(false); }
 function openQ() {
@@ -493,121 +469,6 @@ $("seek").addEventListener("change", function () {
   if (d > 0) p.seekTo((this.value / 1000) * d, true);
   dragging = false;
 });
-
-/* ---------- ब्राइटनेस ---------- */
-/* ब्राइटनेस सिर्फ़ इस प्लेयर के वीडियो की (फ़ोन / बाकी ऐप की ब्राइटनेस नहीं बदलती): 50 = सामान्य */
-var vb = 50;
-try { vb = parseInt(localStorage.getItem("vb"), 10); } catch (e) {}
-if (!(vb >= 5 && vb <= 100)) vb = 50;
-function applyVidBright(v) {
-  vb = v;
-  var f = v <= 50 ? 0.15 + (v - 5) / 45 * 0.85 : 1 + (v - 50) / 50 * 0.6;
-  var css = (v === 50) ? "" : "brightness(" + f.toFixed(2) + ")";
-  $("frame").style.filter = css;
-  $("thumb").style.filter = css;
-  try { localStorage.setItem("vb", String(v)); } catch (e) {}
-}
-$("br").value = vb;
-applyVidBright(vb);
-$("br").addEventListener("input", function () {
-  applyVidBright(parseInt(this.value, 10));
-});
-
-
-/* ---------- फुलस्क्रीन में दाएँ हिस्से पर उँगली नीचे से ऊपर = ब्राइटनेस बढ़ना (ऊपर से नीचे = घटना) ---------- */
-var bg = null, briTimer = null;
-function drawBri(v) {
-  $("bfill").style.height = v + "%";
-  $("bpct").textContent = v + "%";
-  $("bri").style.display = "flex";
-}
-function showBri(v) {                 // उँगली चलते समय: साफ़ दिखे
-  drawBri(v);
-  $("bri").classList.remove("hint");
-  clearTimeout(briTimer);
-  briTimer = setTimeout(function () {
-    if (inFs() && document.body.classList.contains("ovl")) hintBri(); else $("bri").style.display = "none";
-  }, 900);
-}
-function hintBri() {                  // बटन दिखते समय: हल्का सा, ताकि पता चले ब्राइटनेस की पट्टी यहाँ है
-  if (!inFs()) return;
-  drawBri(parseInt($("br").value, 10) || 50);
-  $("bri").classList.add("hint");
-}
-sh.addEventListener("touchstart", function (e) {
-  bg = null;
-  if (mini || e.touches.length !== 1) return;   /* अब बिना फुलस्क्रीन के भी चलेगा */
-  var r = sh.getBoundingClientRect(), t0 = e.touches[0];
-  if (!inBriZone(t0)) return;   // सिर्फ़ दायाँ हिस्सा (ज़ूम में भी चलेगा)
-  var cur = vb;
-  bg = { y: t0.clientY, x: t0.clientX, b: cur, on: false, h: Math.max(120, r.height) };
-}, { passive: true });
-sh.addEventListener("touchmove", function (e) {
-  if (!bg || e.touches.length !== 1) { bg = null; return; }
-  var t0 = e.touches[0], dy = bg.y - t0.clientY, dx = t0.clientX - bg.x;
-  if (!bg.on) {
-    if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx) * 1.5) bg.on = true; else return;
-  }
-  e.preventDefault();
-  var v = Math.round(Math.max(5, Math.min(100, bg.b + (dy / (bg.h * 0.8)) * 100)));
-  $("br").value = v;
-  applyVidBright(v);
-  showBri(v);
-}, { passive: false });
-sh.addEventListener("touchend", function () { bg = null; });
-sh.addEventListener("touchcancel", function () { bg = null; });
-
-/* ---------- फुलस्क्रीन में बाएँ हिस्से पर उँगली नीचे से ऊपर = वीडियो की आवाज़ बढ़ना (ऊपर से नीचे = घटना) ---------- */
-var vg = null, volTimer = null;
-function curVol() {
-  var v = 100;
-  try { if (p && p.getVolume) v = p.isMuted && p.isMuted() ? 0 : p.getVolume(); } catch (x) {}
-  return Math.max(0, Math.min(100, Math.round(v)));
-}
-function drawVol(v) {
-  $("vfill").style.height = v + "%";
-  $("vpct").textContent = v + "%";
-  $("vsp").innerHTML = v === 0 ? "&#128263;" : (v < 50 ? "&#128265;" : "&#128266;");
-  $("vol").style.display = "flex";
-}
-function showVol(v) {
-  drawVol(v);
-  $("vol").classList.remove("hint");
-  clearTimeout(volTimer);
-  volTimer = setTimeout(function () {
-    if (inFs() && document.body.classList.contains("ovl")) hintVol(); else $("vol").style.display = "none";
-  }, 900);
-}
-function hintVol() {
-  if (!inFs()) return;
-  drawVol(curVol());
-  $("vol").classList.add("hint");
-}
-sh.addEventListener("touchstart", function (e) {
-  vg = null;
-  if (mini || e.touches.length !== 1) return;
-  var r = sh.getBoundingClientRect(), t0 = e.touches[0];
-  if (!inVolZone(t0)) return;
-  vg = { y: t0.clientY, x: t0.clientX, v: curVol(), on: false, h: Math.max(120, r.height) };
-}, { passive: true });
-sh.addEventListener("touchmove", function (e) {
-  if (!vg || e.touches.length !== 1) { vg = null; return; }
-  var t0 = e.touches[0], dy = vg.y - t0.clientY, dx = t0.clientX - vg.x;
-  if (!vg.on) {
-    if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx) * 1.5) vg.on = true; else return;
-  }
-  e.preventDefault();
-  var v = Math.round(Math.max(0, Math.min(100, vg.v + (dy / (vg.h * 0.8)) * 100)));
-  try {
-    if (p && p.setVolume) {
-      if (v > 0 && p.isMuted && p.isMuted()) p.unMute();
-      p.setVolume(v);
-    }
-  } catch (x) {}
-  showVol(v);
-}, { passive: false });
-sh.addEventListener("touchend", function () { vg = null; });
-sh.addEventListener("touchcancel", function () { vg = null; });
 
 /* ---------- फुलस्क्रीन ---------- */
 /* पूरा स्क्रीन ऐप खुद संभालता है (आड़ा करके, बिना बार) */
